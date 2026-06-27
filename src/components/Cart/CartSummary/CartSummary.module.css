@@ -1,0 +1,35 @@
+.wrap { display: flex; flex-direction: column; gap: 8px; }
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #edfdf6;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--green);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--grey);
+  font-weight: 600;
+}
+
+.free { color: var(--green); font-weight: 800; }
+.divider { height: 1px; background: var(--border); margin: 4px 0; }
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--dark);
+}
+
+.total span:last-child { color: var(--orange); font-size: 18px; }

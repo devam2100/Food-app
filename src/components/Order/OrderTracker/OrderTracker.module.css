@@ -1,0 +1,116 @@
+.tracker {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 12px 0 4px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  gap: 0;
+}
+.tracker::-webkit-scrollbar { display: none; }
+
+.stepWrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  text-align: center;
+  padding: 0 4px;
+  min-width: 64px;
+}
+
+.iconBox {
+  position: relative;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s, transform 0.3s;
+  flex-shrink: 0;
+}
+
+.step.done .iconBox   { background: #16a34a; }
+.step.active .iconBox { background: var(--orange); transform: scale(1.1); }
+
+.icon { font-size: 20px; line-height: 1; }
+
+.pulse {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: var(--orange);
+  opacity: 0.2;
+  animation: pulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.2; }
+  50%       { transform: scale(1.6); opacity: 0;   }
+}
+
+.label {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--grey);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.step.done .label,
+.step.active .label { color: var(--dark); }
+
+.desc {
+  font-size: 9px;
+  color: var(--grey);
+  white-space: nowrap;
+}
+
+.step.active .desc { color: var(--orange); font-weight: 700; }
+
+/* Connector line */
+.line {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 99px;
+  margin-bottom: 40px;
+  min-width: 8px;
+  transition: background 0.4s;
+}
+
+.line.filled { background: #16a34a; }
+
+/* Cancelled */
+.cancelled {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.cancelIcon  { font-size: 28px; flex-shrink: 0; }
+.cancelTitle { font-size: 16px; font-weight: 800; color: #dc2626; }
+.cancelMsg   { font-size: 13px; color: var(--grey); margin-top: 4px; }
+
+/* Mobile — make tracker scrollable horizontally with visible steps */
+@media (max-width: 480px) {
+  .step { min-width: 72px; padding: 0 2px; }
+  .iconBox { width: 42px; height: 42px; }
+  .icon { font-size: 18px; }
+  .label { font-size: 9px; }
+}

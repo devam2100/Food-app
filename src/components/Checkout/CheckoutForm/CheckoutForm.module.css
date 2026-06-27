@@ -1,0 +1,111 @@
+.form { display: flex; flex-direction: column; gap: 20px; }
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.section:last-of-type { border-bottom: none; padding-bottom: 0; }
+
+.sectionLabel {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--grey);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+
+.label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--dark);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.required { color: var(--red); }
+
+.input, .textarea {
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dark);
+  background: var(--white);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  padding: 11px 14px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.input:focus, .textarea:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px rgba(252,128,25,0.12);
+}
+
+.input.hasError, .textarea.hasError { border-color: var(--red); }
+
+.textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+.hint { font-size: 11px; color: var(--grey); }
+
+.error {
+  font-size: 11px;
+  color: var(--red);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.secure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #edfdf6;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+.submitBtn {
+  width: 100%;
+  padding: 15px;
+  background: var(--orange);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 16px;
+  font-weight: 800;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.submitBtn:hover:not(:disabled) { background: var(--orange-dark); }
+.submitBtn:disabled { background: #ccc; cursor: not-allowed; }
+
+.spinner {
+  width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }

@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800;900&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --orange: #fc8019;
+  --orange-dark: #e07010;
+  --orange-light: #fff3e8;
+  --red: #e23744;
+  --green: #3d9b6d;
+  --dark: #282c3f;
+  --grey: #686b78;
+  --light-grey: #f4f4f5;
+  --border: #e8e8e8;
+  --white: #ffffff;
+  --font: 'Mulish', sans-serif;
+  --shadow: 0 2px 12px rgba(0,0,0,0.1);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.15);
+  --radius: 12px;
+  --navbar: 72px;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--light-grey);
+  color: var(--dark);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; font-family: var(--font); border: none; }
+img { display: block; max-width: 100%; }
+ul { list-style: none; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: #ccc; border-radius: 99px; }

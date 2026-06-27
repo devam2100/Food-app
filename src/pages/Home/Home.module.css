@@ -1,0 +1,43 @@
+.page {
+  min-height: calc(100dvh - var(--navbar));
+  padding-bottom: 100px;
+}
+
+.floatingCart {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+  animation: slideUp 0.3s ease;
+}
+
+.floatingBtn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--dark);
+  color: #fff;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 800;
+  padding: 14px 28px;
+  border-radius: 99px;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+  transition: background 0.15s, transform 0.15s;
+}
+
+.floatingBtn:hover {
+  background: #3a3f55;
+  transform: translateY(-2px);
+}
+
+.sep { opacity: 0.35; }
+
+@keyframes slideUp {
+  from { transform: translateX(-50%) translateY(80px); opacity: 0; }
+  to   { transform: translateX(-50%) translateY(0);    opacity: 1; }
+}
