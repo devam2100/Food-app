@@ -13,7 +13,7 @@ const MenuItem = ({ item }) => {
     <>
       <article className={styles.card} data-testid={`menu-item-${item._id}`}>
 
-        {/* Clickable image → opens detail modal */}
+     
         <div className={styles.imgWrap} onClick={() => setShowModal(true)} style={{ cursor: 'pointer' }}>
           <img
             src={item.image}
@@ -27,7 +27,7 @@ const MenuItem = ({ item }) => {
           {!item.available && <div className={styles.unavailable}>Unavailable</div>}
         </div>
 
-        {/* Body — name also clickable */}
+   
         <div className={styles.body}>
           <h3
             className={styles.name}
@@ -43,7 +43,7 @@ const MenuItem = ({ item }) => {
           </div>
         </div>
 
-        {/* Add / Qty */}
+      
         {!inCart ? (
           <button
             className={styles.addBtn}
@@ -71,7 +71,7 @@ const MenuItem = ({ item }) => {
         )}
       </article>
 
-      {/* Detail Modal */}
+  
       {showModal && <FoodDetailModal item={item} onClose={() => setShowModal(false)} />}
     </>
   );

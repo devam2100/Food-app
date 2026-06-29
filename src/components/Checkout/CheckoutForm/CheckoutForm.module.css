@@ -47,6 +47,12 @@
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.input::placeholder,
+.textarea::placeholder {
+  color: #a7adb7;
+  font-weight: 400;
+}
+
 .input:focus, .textarea:focus {
   border-color: var(--orange);
   box-shadow: 0 0 0 3px rgba(252,128,25,0.12);

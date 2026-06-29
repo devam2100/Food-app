@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import MenuItem from '../MenuItem/MenuItem';
 import { SkeletonCard } from '../../common/Skeleton/Skeleton';
-import useMenuPagination from '../../../hooks/useMenuPagination';
+import useInfiniteMenu from '../../../hooks/useInfiniteMenu';
+import { menuService } from '../../../services/api';
 import styles from './MenuList.module.css';
 
 const CATEGORIES = [
@@ -19,17 +20,30 @@ const CATEGORIES = [
 const MenuList = () => {
   const [category, setCategory] = useState('All');
   const [search, setSearch]     = useState('');
+  const [suggestions, setSuggestions] = useState([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
-  const { items, loading, error, page, pages, total, setPage } = useMenuPagination(category);
+  const { items, loading, error, hasMore, total, loadMore } = useInfiniteMenu(category);
+
+  const sentinelRef = useRef(null);
+
+  // IntersectionObserver — trigger loadMore when sentinel enters viewport
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) loadMore(); },
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [loadMore]);
 
   const handleCategory = (cat) => {
     setCategory(cat);
     setSearch('');
-  };
-
-  const handlePageChange = (p) => {
-    setPage(p);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setSuggestions([]);
+    setShowSuggestions(false);
   };
 
   const filtered = search.trim()
@@ -39,12 +53,28 @@ const MenuList = () => {
       )
     : items;
 
-  // Build page numbers array with ellipsis
-  const getPageNumbers = () => {
-    if (pages <= 5) return Array.from({ length: pages }, (_, i) => i + 1);
-    if (page <= 3) return [1, 2, 3, 4, '...', pages];
-    if (page >= pages - 2) return [1, '...', pages - 3, pages - 2, pages - 1, pages];
-    return [1, '...', page - 1, page, page + 1, '...', pages];
+  useEffect(() => {
+    const query = search.trim();
+    if (!query) { setSuggestions([]); return undefined; }
+
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      try {
+        const params = { search: query, limit: 5 };
+        if (category !== 'All') params.category = category;
+        const res = await menuService.getAll(params);
+        if (!cancelled) setSuggestions(res.data);
+      } catch {
+        if (!cancelled) setSuggestions([]);
+      }
+    }, 180);
+
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [category, search]);
+
+  const handleSuggestionSelect = (itemName) => {
+    setSearch(itemName);
+    setShowSuggestions(false);
   };
 
   return (
@@ -60,17 +90,45 @@ const MenuList = () => {
       </div>
 
       {/* Search */}
-      <div className={styles.searchBox}>
-        <span className={styles.searchIcon}>🔍</span>
-        <input
-          type="search"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder="Search for dishes..."
-          data-testid="menu-search"
-        />
-        {search && (
-          <button className={styles.clearSearch} onClick={() => setSearch('')} data-testid="clear-search-btn">✕</button>
+      <div className={styles.searchArea}>
+        <div className={styles.searchBox}>
+          <span className={styles.searchIcon}>🔍</span>
+          <input
+            type="text"
+            value={search}
+            onChange={e => { setSearch(e.target.value); setShowSuggestions(true); }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => { window.setTimeout(() => setShowSuggestions(false), 120); }}
+            placeholder="Search for dishes..."
+            autoComplete="off"
+            data-testid="menu-search"
+          />
+          {search && (
+            <button
+              type="button"
+              className={styles.clearSearch}
+              onClick={() => { setSearch(''); setSuggestions([]); setShowSuggestions(false); }}
+              data-testid="clear-search-btn"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+
+        {showSuggestions && search.trim() && suggestions.length > 0 && (
+          <div className={styles.suggestionList} data-testid="search-suggestions">
+            {suggestions.map(item => (
+              <button
+                key={item._id}
+                type="button"
+                className={styles.suggestionItem}
+                onMouseDown={() => handleSuggestionSelect(item.name)}
+              >
+                <span className={styles.suggestionName}>{item.name}</span>
+                <span className={styles.suggestionMeta}>{item.category}</span>
+              </button>
+            ))}
+          </div>
         )}
       </div>
 
@@ -97,17 +155,15 @@ const MenuList = () => {
         </div>
       )}
 
-      {/* Skeleton */}
-      {loading && (
+      {/* Initial skeleton (first load only) */}
+      {loading && items.length === 0 && (
         <div className={styles.grid}>
-          {Array.from({ length: 6 }).map((_, i) => (
-            <SkeletonCard key={i} />
-          ))}
+          {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
         </div>
       )}
 
       {/* Grid */}
-      {!loading && filtered.length > 0 && (
+      {filtered.length > 0 && (
         <>
           <p className={styles.count}>
             {search
@@ -130,45 +186,18 @@ const MenuList = () => {
         </div>
       )}
 
-      {/* Pagination */}
-      {!search && pages > 1 && !loading && (
-        <div className={styles.pagination} data-testid="pagination">
-          {/* Prev */}
-          <button
-            className={styles.pageBtn}
-            onClick={() => handlePageChange(page - 1)}
-            disabled={page === 1}
-            aria-label="Previous page"
-          >
-            ← Prev
-          </button>
-
-          {/* Page numbers */}
-          {getPageNumbers().map((p, i) =>
-            p === '...'
-              ? <span key={`dot-${i}`} className={styles.dots}>...</span>
-              : (
-                <button
-                  key={p}
-                  className={[styles.pageNum, page === p ? styles.activePage : ''].join(' ')}
-                  onClick={() => handlePageChange(p)}
-                  aria-label={`Page ${p}`}
-                  aria-current={page === p ? 'page' : undefined}
-                >
-                  {p}
-                </button>
-              )
+      {/* Sentinel + loading more indicator */}
+      {!search && (
+        <div ref={sentinelRef} className={styles.sentinel}>
+          {loading && items.length > 0 && (
+            <div className={styles.loadingMore}>
+              <div className={styles.spinner} />
+              <span>Loading more...</span>
+            </div>
           )}
-
-          {/* Next */}
-          <button
-            className={styles.pageBtn}
-            onClick={() => handlePageChange(page + 1)}
-            disabled={page === pages}
-            aria-label="Next page"
-          >
-            Next →
-          </button>
+          {!hasMore && items.length > 0 && !loading && (
+            <p className={styles.endMsg}>You've seen it all 🎉</p>
+          )}
         </div>
       )}
 

@@ -42,7 +42,7 @@ const OrderStatusPage = () => {
 
         <div>
           <h1 className={styles.title}>Track Your Order</h1>
-          <p className={styles.subtitle}>Status refreshes every 5 seconds automatically</p>
+          
         </div>
 
         {isActive && (
